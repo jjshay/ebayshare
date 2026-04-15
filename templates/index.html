@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+<title>eBay Share · Gauntlet Gallery</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+  tailwind.config = {
+    theme: {
+      extend: {
+        colors: { navy: "#0b1b3a", gold: "#c8a45c", ink: "#0a0a0a" },
+        fontFamily: { sans: ["ui-sans-serif","system-ui","-apple-system","Segoe UI","Roboto","sans-serif"] }
+      }
+    }
+  };
+</script>
+<style>
+  html, body { font-size: 13px; }
+  @media (min-width: 640px) { html, body { font-size: 14px; } }
+  .shimmer { background: linear-gradient(90deg,#1a2b4f 0%,#263d6e 50%,#1a2b4f 100%); background-size: 200% 100%; animation: s 1.6s infinite; }
+  @keyframes s { 0% { background-position: 200% 0 } 100% { background-position: -200% 0 } }
+  .desc-html :where(h2) { font-size: 1rem; font-weight: 600; margin: .4rem 0 .2rem; color: #c8a45c; }
+  .desc-html :where(p) { margin: .25rem 0; }
+  .desc-html :where(ul) { margin: .25rem 0 .4rem 1rem; list-style: disc; }
+  .desc-html :where(li) { margin: .1rem 0; }
+</style>
+</head>
+<body class="bg-ink text-slate-100 min-h-screen">
+  <header class="sticky top-0 z-10 bg-navy/95 backdrop-blur border-b border-gold/30">
+    <div class="max-w-xl mx-auto px-3 py-2 flex items-center justify-between">
+      <div class="flex items-center gap-2">
+        <span class="inline-block w-2 h-2 rounded-full bg-gold"></span>
+        <h1 class="text-[13px] font-semibold tracking-wide">eBay Share</h1>
+      </div>
+      <span class="text-[11px] text-gold/80">Gauntlet Gallery</span>
+    </div>
+  </header>
+
+  <main class="max-w-xl mx-auto px-3 py-3 space-y-3">
+    <section class="bg-navy/60 border border-white/10 rounded-lg p-3">
+      <p class="text-[12px] text-slate-300 leading-snug">
+        Drop a photo or paste details. Claude writes an SEO title (≤79) and HTML description, saves the image to Drive, and appends a row to <strong class="text-gold">EBAY SHARE</strong>.
+      </p>
+    </section>
+
+    <form id="f" class="space-y-3">
+      <label id="drop" for="img" class="flex flex-col items-center justify-center gap-1 border-2 border-dashed border-gold/40 rounded-lg py-8 text-center cursor-pointer hover:border-gold transition">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" class="w-6 h-6 text-gold"><path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5V18a2.25 2.25 0 002.25 2.25h13.5A2.25 2.25 0 0021 18v-1.5M16.5 12 12 7.5 7.5 12M12 7.5V18"/></svg>
+        <span class="text-[12px] font-medium">Tap to upload or take a photo</span>
+        <span class="text-[11px] text-slate-400">JPG / PNG / WEBP</span>
+        <input id="img" name="image" type="file" accept="image/*" capture="environment" class="hidden" />
+      </label>
+      <div id="preview-wrap" class="hidden">
+        <img id="preview" class="w-full rounded-lg border border-white/10" alt="preview" />
+        <button type="button" id="clear" class="mt-1 text-[11px] text-slate-400 underline">Remove image</button>
+      </div>
+
+      <div>
+        <label class="block text-[11px] uppercase tracking-wide text-gold/80 mb-1">Notes / details (optional)</label>
+        <textarea id="text" name="text" rows="3" placeholder="e.g. Shepard Fairey, OBEY, 2008, signed, numbered 45/450, 18x24 offset lithograph" class="w-full bg-black/60 border border-white/10 rounded-md px-2 py-1.5 text-[13px] focus:outline-none focus:border-gold"></textarea>
+      </div>
+
+      <button id="go" type="submit" class="w-full bg-gold text-navy font-bold py-2.5 rounded-md text-[13px] hover:brightness-110 active:translate-y-px disabled:opacity-50 disabled:cursor-wait">
+        Generate & Share
+      </button>
+    </form>
+
+    <div id="status" class="hidden shimmer rounded-lg py-8 text-center text-[12px] text-slate-200">
+      Analyzing · uploading · writing sheet…
+    </div>
+
+    <section id="result" class="hidden space-y-2">
+      <div class="bg-navy/70 border border-gold/40 rounded-lg p-3 space-y-2">
+        <div class="flex justify-between items-start gap-2">
+          <h2 class="text-[13px] font-semibold text-gold">Generated</h2>
+          <span id="ref" class="text-[11px] font-mono text-slate-400"></span>
+        </div>
+        <div>
+          <div class="text-[10px] uppercase tracking-wide text-slate-400">Title · <span id="tlen"></span>/79</div>
+          <p id="title" class="text-[13px] font-semibold leading-tight"></p>
+        </div>
+        <div>
+          <div class="text-[10px] uppercase tracking-wide text-slate-400">Description</div>
+          <div id="desc" class="desc-html text-[12px] leading-snug bg-black/50 border border-white/10 rounded p-2 max-h-64 overflow-auto"></div>
+        </div>
+        <div class="flex gap-2 pt-1">
+          <button id="copyt" type="button" class="flex-1 border border-gold/60 text-gold rounded py-1.5 text-[11px]">Copy title</button>
+          <button id="copyd" type="button" class="flex-1 border border-gold/60 text-gold rounded py-1.5 text-[11px]">Copy HTML</button>
+        </div>
+        <a id="drive" href="#" target="_blank" rel="noopener" class="block text-center text-[11px] text-slate-300 underline">Open in Drive</a>
+      </div>
+      <button id="again" type="button" class="w-full bg-navy border border-gold/50 text-gold font-semibold py-2 rounded-md text-[12px]">New listing</button>
+    </section>
+
+    <div id="error" class="hidden bg-red-950/60 border border-red-500/50 text-red-200 rounded-lg p-2 text-[12px]"></div>
+  </main>
+
+<script>
+const $ = s => document.querySelector(s);
+const img = $("#img"), preview = $("#preview"), wrap = $("#preview-wrap");
+img.addEventListener("change", e => {
+  const f = e.target.files[0]; if (!f) return;
+  preview.src = URL.createObjectURL(f);
+  wrap.classList.remove("hidden");
+});
+$("#clear").addEventListener("click", () => { img.value = ""; wrap.classList.add("hidden"); });
+
+$("#again").addEventListener("click", () => {
+  $("#result").classList.add("hidden");
+  $("#f").reset();
+  wrap.classList.add("hidden");
+});
+
+async function copyTxt(t){ try{ await navigator.clipboard.writeText(t); }catch(_){}}
+$("#copyt").addEventListener("click", () => copyTxt($("#title").textContent));
+$("#copyd").addEventListener("click", () => copyTxt($("#desc").innerHTML));
+
+$("#f").addEventListener("submit", async e => {
+  e.preventDefault();
+  $("#error").classList.add("hidden");
+  $("#result").classList.add("hidden");
+  $("#status").classList.remove("hidden");
+  $("#go").disabled = true;
+
+  const fd = new FormData();
+  fd.append("text", $("#text").value || "");
+  if (img.files[0]) fd.append("image", img.files[0]);
+
+  try {
+    const r = await fetch("/api/generate", { method: "POST", body: fd });
+    const j = await r.json();
+    if (!r.ok) throw new Error(j.detail || "Request failed");
+    $("#ref").textContent = j.ref;
+    $("#title").textContent = j.title;
+    $("#tlen").textContent = j.title_length;
+    $("#desc").innerHTML = j.description_html;
+    $("#drive").href = j.drive_link || "#";
+    $("#result").classList.remove("hidden");
+  } catch (err) {
+    $("#error").textContent = err.message || "Error";
+    $("#error").classList.remove("hidden");
+  } finally {
+    $("#status").classList.add("hidden");
+    $("#go").disabled = false;
+  }
+});
+</script>
+</body>
+</html>
