@@ -1,0 +1,40 @@
+{
+  "schema_version": 1,
+  "name": "ebayshare",
+  "title": "eBay Share Intake",
+  "category": "Commerce operations",
+  "summary": "Mobile art intake requires a connected photo, description, SKU, and inventory record.",
+  "status": "Source available; runtime not revalidated in this documentation review",
+  "visibility": "public",
+  "reviewed_on": "2026-09-11",
+  "reviewed_commit": "304884c6094449d0b454824cfb8e0375cc42fe26",
+  "architecture": "Mobile photo or text \u2192 Claude listing draft \u2192 sequential SKU \u2192 Drive image \u2192 Sheets row.",
+  "evidence": [
+    {
+      "path": "main.py",
+      "role": "Application entry point, interface, or integration boundary."
+    },
+    {
+      "path": "claude_gen.py",
+      "role": "Implementation component supporting the data flow described above."
+    },
+    {
+      "path": "google_services.py",
+      "role": "Implementation component supporting the data flow described above."
+    },
+    {
+      "path": "sku.py",
+      "role": "Implementation component supporting the data flow described above."
+    }
+  ],
+  "validation": "Repository tree and referenced source reviewed. Existing application tests, hosted deployments, paid providers, and external mutations were not re-run in this documentation review.",
+  "limitations": "Drive and Sheets simplify operations, but multi-service writes can partially succeed and need reconciliation.",
+  "next_improvement": "Test interrupted uploads and repeated submissions before claiming exactly-once inventory creation.",
+  "related_repositories": [
+    "ebay-lister",
+    "ebay-listing-automation",
+    "gauntlet-gallery-theme",
+    "google-apps-scripts",
+    "js-ecommerce-engine"
+  ]
+}

@@ -1,5 +1,10 @@
 # ebayshare
 
+<!-- portfolio-navigation:start -->
+[Project brief](docs/PROJECT_BRIEF.md) · [Structured project record](project.json) · [Portfolio](https://github.com/jjshay)
+
+<!-- portfolio-navigation:end -->
+
 > Snap a photo of an artwork on your phone and get a fully drafted, SEO-optimized eBay listing — image filed in Google Drive, row appended to the inventory sheet, in one tap.
 
 ## Overview
